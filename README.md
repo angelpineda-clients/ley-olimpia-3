@@ -34,11 +34,17 @@ No necesitan un dataset pre-etiquetado por demografía: etiquetan ustedes con Fa
   (incluye "latino hispanic"), género y edad.
 
 ## Modelos (verificados, se cargan con transformers)
-Detector de deepfakes (image-classification):
-- AirasInnovations/Satyadrishti-V1-LARGE (SigLIP, por defecto)
+Detector de deepfakes (image-classification). Todos incluyen la cabeza
+`classifier` entrenada (requisito para que las predicciones tengan sentido):
+- prithivMLmods/Deep-Fake-Detector-Model (SigLIP2, por defecto)
 - dima806/deepfake_vs_real_image_detection (ViT)
-- sakshamkr1/deitfake-v2 (DeiT)
-Usen 1 para el MVP; un 2do da robustez.
+- haywoodsloan/ai-image-detector-deploy (Swinv2)
+- prithivMLmods/Deepfake-Detection-Exp-02-22 (ViT)
+Usen 1 para el MVP; un 2do/3ro da robustez (mejor si cambian de arquitectura).
+
+NO usen AirasInnovations/Satyadrishti-V1-LARGE: su checkpoint solo trae el
+backbone SigLIP, sin la cabeza `classifier`. Al cargarlo, esa capa se inicializa
+al azar y las predicciones son ruido (warning `classifier.weight MISSING`).
 
 ## Cómputo
 Es inferencia de imágenes: Google Colab (GPU gratis) o local. NO es Groq. Groq sirve para
@@ -50,7 +56,7 @@ pip install transformers torch deepface pandas matplotlib
 
 # 1) Imágenes en data/images/real/*.jpg y data/images/fake/*.jpg
 # 2) Detector -> data/preds.csv
-python src/run_detector.py --model AirasInnovations/Satyadrishti-V1-LARGE
+python src/run_detector.py --model prithivMLmods/Deep-Fake-Detector-Model
 # 3) Demografía (adultos) -> data/labels.csv
 python src/label_demographics.py --images data/images --min_age 20
 # 4) Sesgo por raza o género -> tabla, prueba, figura

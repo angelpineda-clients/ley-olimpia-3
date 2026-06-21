@@ -5,8 +5,14 @@ imagen (Hugging Face) y escribe data/preds.csv con la probabilidad de que cada
 imagen sea fake.
 
 Uso:
-    python src/run_detector.py --model AirasInnovations/Satyadrishti-V1-LARGE
+    python src/run_detector.py --model prithivMLmods/Deep-Fake-Detector-Model
     python src/run_detector.py --mock   # sin descargar nada, para probar el armazon
+
+Nota: NO uses AirasInnovations/Satyadrishti-V1-LARGE. Ese repo solo publica el
+backbone SigLIP (vision_model + text_model), SIN la cabeza de clasificacion
+entrenada. Al cargarlo como SiglipForImageClassification, classifier.weight/bias
+quedan inicializados al azar y las predicciones son ruido. Usa un modelo cuyo
+checkpoint incluya classifier.weight/classifier.bias (ver DEFAULT_MODEL).
 """
 
 import argparse
@@ -18,13 +24,13 @@ import pandas as pd
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
-DEFAULT_MODEL = "AirasInnovations/Satyadrishti-V1-LARGE"
+DEFAULT_MODEL = "prithivMLmods/Deep-Fake-Detector-Model"
 
 # Palabras que, si aparecen en la etiqueta del modelo, indican clase "fake".
-FAKE_LABEL_HINTS = ("fake", "deepfake", "deep fake", "ai", "synthetic", "fauxtography")
+FAKE_LABEL_HINTS = ("fake", "deepfake", "deep fake", "ai", "artificial", "synthetic", "fauxtography")
 # Palabras que indican clase "real".
 REAL_LABEL_HINTS = ("real", "realism", "authentic", "genuine", "human")
-# Satyadrishti (SigLIP) publica id2label generico: Class 0 = Fake, Class 1 = Real.
+# Respaldo para modelos con id2label generico (Class 0 = Fake, Class 1 = Real).
 GENERIC_ID_LABELS_FAKE = frozenset({"label_0", "0"})
 GENERIC_ID_LABELS_REAL = frozenset({"label_1", "1"})
 
