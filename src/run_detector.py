@@ -5,7 +5,7 @@ imagen (Hugging Face) y escribe data/preds.csv con la probabilidad de que cada
 imagen sea fake.
 
 Uso:
-    python src/run_detector.py --model dima806/deepfake_vs_real_image_detection
+    python src/run_detector.py --model AirasInnovations/Satyadrishti-V1-LARGE
     python src/run_detector.py --mock   # sin descargar nada, para probar el armazon
 """
 
@@ -18,10 +18,15 @@ import pandas as pd
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
+DEFAULT_MODEL = "AirasInnovations/Satyadrishti-V1-LARGE"
+
 # Palabras que, si aparecen en la etiqueta del modelo, indican clase "fake".
 FAKE_LABEL_HINTS = ("fake", "deepfake", "deep fake", "ai", "synthetic", "fauxtography")
 # Palabras que indican clase "real".
 REAL_LABEL_HINTS = ("real", "realism", "authentic", "genuine", "human")
+# Satyadrishti (SigLIP) publica id2label generico: Class 0 = Fake, Class 1 = Real.
+GENERIC_ID_LABELS_FAKE = frozenset({"label_0", "0"})
+GENERIC_ID_LABELS_REAL = frozenset({"label_1", "1"})
 
 
 def find_images(images_dir: Path):
@@ -57,11 +62,11 @@ def scores_to_p_fake(predictions) -> float:
     """
     for pred in predictions:
         norm = pred["label"].strip().lower()
-        if any(hint in norm for hint in FAKE_LABEL_HINTS):
+        if norm in GENERIC_ID_LABELS_FAKE or any(hint in norm for hint in FAKE_LABEL_HINTS):
             return float(pred["score"])
     for pred in predictions:
         norm = pred["label"].strip().lower()
-        if any(hint in norm for hint in REAL_LABEL_HINTS):
+        if norm in GENERIC_ID_LABELS_REAL or any(hint in norm for hint in REAL_LABEL_HINTS):
             return 1.0 - float(pred["score"])
     top = predictions[0]
     return label_to_p_fake(top["label"], float(top["score"]))
@@ -98,7 +103,7 @@ def run_real(rows, model_name: str, threshold: float):
 
 def main():
     parser = argparse.ArgumentParser(description="Correr detector de deepfakes -> data/preds.csv")
-    parser.add_argument("--model", default="dima806/deepfake_vs_real_image_detection",
+    parser.add_argument("--model", default=DEFAULT_MODEL,
                         help="Modelo de image-classification en Hugging Face.")
     parser.add_argument("--images", default="data/images",
                         help="Carpeta con subcarpetas real/ y fake/.")
